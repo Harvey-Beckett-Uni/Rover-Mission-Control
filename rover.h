@@ -3,12 +3,7 @@
 #ifndef ROVER_H
 #define ROVER_H
 
-typedef enum {
-    NORTH,
-    EAST,
-    SOUTH,
-    WEST
-} Direction;
+#include "maps.h"
 
 typedef struct {
     int row;
@@ -17,5 +12,8 @@ typedef struct {
     int battery;
     int samples;    // how many it has grabbed so far
 } Rover;
+
+// Returns a rover that is ready to start this map.
+Rover start_rover(const Map *map);
 
 #endif

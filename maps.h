@@ -3,10 +3,15 @@
 #ifndef MAPS_H
 #define MAPS_H
 
-#include "rover.h"
-
 #define ROWS 5
 #define COLS 8
+
+typedef enum {
+    NORTH,
+    EAST,
+    SOUTH,
+    WEST
+} Direction;
 
 typedef struct {
     char grid[ROWS][COLS + 1];    // + 1 leaves room for '\0' on each row
@@ -16,5 +21,7 @@ typedef struct {
     int battery;
     int sample_count;
 } Map;
+
+Map get_map_1(void);
 
 #endif

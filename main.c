@@ -2,6 +2,8 @@
 
 #include "display.h"
 #include "input.h"
+#include "maps.h"
+#include "rover.h"
 
 typedef enum {
     STATE_MENU,
@@ -14,14 +16,16 @@ typedef enum {
 
 // Each function shows one screen and returns the state to go to next
 State do_menu(void);
-State do_planning(void);
-State do_running(void);
+State do_planning(const Map *map, char plan[]);
+State do_running(const char plan[]);
 State do_success(void);
 State do_failure(void);
 
 int main(void)
 {
     State state = STATE_MENU;
+    Map map = get_map_1();
+    char plan[LINE_SIZE] = "";
 
     while (state != STATE_EXIT) {
         switch (state) {
@@ -29,10 +33,10 @@ int main(void)
                 state = do_menu();
                 break;
             case STATE_PLANNING:
-                state = do_planning();
+                state = do_planning(&map, plan);
                 break;
             case STATE_RUNNING:
-                state = do_running();
+                state = do_running(plan);
                 break;
             case STATE_SUCCESS:
                 state = do_success();
@@ -70,31 +74,34 @@ State do_menu(void)
     return STATE_MENU;
 }
 
-State do_planning(void)
+State do_planning(const Map *map, char plan[])
 {
-    char line[LINE_SIZE];
+    Rover rover = start_rover(map);
+    char bad_letter = ' ';
 
-    show_planning();
-    if (!read_line(line, LINE_SIZE)) {
+    show_planning(map, &rover);
+    if (!read_line(plan, LINE_SIZE)) {
         return STATE_EXIT;
     }
 
-    if (line[0] == '\0') {
-        return STATE_RUNNING;
-    }
-    if (is_key(line, 'B')) {
+    if (is_key(plan, 'B')) {
         return STATE_MENU;
     }
 
-    show_error("Press Enter or type B.");
-    return STATE_PLANNING;
+    PlanResult result = check_plan(plan, &bad_letter);
+    if (result != PLAN_OK) {
+        show_plan_error(result, bad_letter);
+        return STATE_PLANNING;
+    }
+
+    return STATE_RUNNING;
 }
 
-State do_running(void)
+State do_running(const char plan[])
 {
     char line[LINE_SIZE];
 
-    show_running();
+    show_running(plan);
     if (!read_line(line, LINE_SIZE)) {
         return STATE_EXIT;
     }
