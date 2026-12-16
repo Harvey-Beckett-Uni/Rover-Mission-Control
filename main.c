@@ -16,15 +16,16 @@ typedef enum {
 
 // Each function shows one screen and returns the state to go to next
 State do_menu(void);
-State do_planning(const Map *map, char plan[]);
-State do_running(const char plan[]);
-State do_success(void);
-State do_failure(void);
+State do_planning(const Map *map, char plan[], Mission *mission);
+State do_running(Mission *mission, const char plan[]);
+State do_success(const Mission *mission, const char plan[]);
+State do_failure(const Mission *mission, const char plan[]);
 
 int main(void)
 {
     State state = STATE_MENU;
     Map map = get_map_1();
+    Mission mission = start_mission(&map);
     char plan[LINE_SIZE] = "";
 
     while (state != STATE_EXIT) {
@@ -33,16 +34,16 @@ int main(void)
                 state = do_menu();
                 break;
             case STATE_PLANNING:
-                state = do_planning(&map, plan);
+                state = do_planning(&map, plan, &mission);
                 break;
             case STATE_RUNNING:
-                state = do_running(plan);
+                state = do_running(&mission, plan);
                 break;
             case STATE_SUCCESS:
-                state = do_success();
+                state = do_success(&mission, plan);
                 break;
             case STATE_FAILURE:
-                state = do_failure();
+                state = do_failure(&mission, plan);
                 break;
             case STATE_EXIT:
                 break;
@@ -74,7 +75,7 @@ State do_menu(void)
     return STATE_MENU;
 }
 
-State do_planning(const Map *map, char plan[])
+State do_planning(const Map *map, char plan[], Mission *mission)
 {
     Rover rover = start_rover(map);
     char bad_letter = ' ';
@@ -94,33 +95,40 @@ State do_planning(const Map *map, char plan[])
         return STATE_PLANNING;
     }
 
+    *mission = start_mission(map);
     return STATE_RUNNING;
 }
 
-State do_running(const char plan[])
+State do_running(Mission *mission, const char plan[])
 {
     char line[LINE_SIZE];
 
-    show_running(plan);
+    show_running(mission, plan);
     if (!read_line(line, LINE_SIZE)) {
         return STATE_EXIT;
     }
 
-    if (is_key(line, 'S')) {
+    if (line[0] != '\0') {
+        show_error("Just press Enter.");
+        return STATE_RUNNING;
+    }
+
+    next_step(mission, plan);
+
+    if (mission->outcome == DRIVING) {
+        return STATE_RUNNING;
+    }
+    if (mission->outcome == WON) {
         return STATE_SUCCESS;
     }
-    if (is_key(line, 'F')) {
-        return STATE_FAILURE;
-    }
-
-    return STATE_RUNNING;
+    return STATE_FAILURE;
 }
 
-State do_success(void)
+State do_success(const Mission *mission, const char plan[])
 {
     char line[LINE_SIZE];
 
-    show_success();
+    show_success(mission, plan);
     if (!read_line(line, LINE_SIZE)) {
         return STATE_EXIT;
     }
@@ -128,11 +136,11 @@ State do_success(void)
     return STATE_MENU;
 }
 
-State do_failure(void)
+State do_failure(const Mission *mission, const char plan[])
 {
     char line[LINE_SIZE];
 
-    show_failure();
+    show_failure(mission, plan);
     if (!read_line(line, LINE_SIZE)) {
         return STATE_EXIT;
     }

@@ -2,9 +2,11 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <string.h>
 #include "display.h"
 
-// Only used in this file, so it is not in display.h
+#define BAR_SIZE 12
+
 char rover_symbol(Direction facing);
 
 void show_menu(void)
@@ -70,7 +72,7 @@ void show_plan_error(PlanResult result, char bad_letter)
             printf("\nThat plan is too long. Use up to %d letters.\n", MAX_PLAN);
             break;
         case PLAN_BAD_LETTER:
-            // isgraph is false for spaces and anything else you can't see
+            // spaces and tabs would look blank in the message
             if (isgraph((unsigned char)bad_letter)) {
                 printf("\n%c is not a command.\n", bad_letter);
             } else {
@@ -81,24 +83,68 @@ void show_plan_error(PlanResult result, char bad_letter)
     }
 }
 
-// The next three screens are placeholders until the rover can move
-
-void show_running(const char plan[])
+void show_mission(const Mission *mission, const char plan[])
 {
-    printf("\nRUNNING\n\n");
-    printf("Plan  %s\n\n", plan);
-    printf("Press Enter for the next step, S to succeed or F to fail > ");
+    int length = strlen(plan);
+    int battery = mission->rover.battery;
+    int full = mission->map.battery;
+    int bars = battery * BAR_SIZE / full;
+
+    printf("Plan     %s\n", plan);
+    printf("Step     %d of %d\n", mission->step, length);
+
+    printf("Battery  [");
+    for (int i = 0; i < BAR_SIZE; i++) {
+        if (i < bars) {
+            printf("=");
+        } else {
+            printf("-");
+        }
+    }
+    printf("] %d/%d\n", battery, full);
+
+    printf("Samples  %d of %d\n\n", mission->rover.samples, mission->map.sample_count);
+    show_map(&mission->map, &mission->rover);
 }
 
-void show_success(void)
+void show_running(const Mission *mission, const char plan[])
+{
+    printf("\nROVER MISSION CONTROL\n\n");
+    show_mission(mission, plan);
+    printf("\nPress Enter for the next step > ");
+}
+
+void show_success(const Mission *mission, const char plan[])
 {
     printf("\nMISSION SUCCESS\n\n");
+    show_mission(mission, plan);
+    printf("\nYou got every sample! Score: %d\n", mission->rover.battery);
     printf("Press Enter to go to the menu > ");
 }
 
-void show_failure(void)
+void show_failure(const Mission *mission, const char plan[])
 {
     printf("\nMISSION FAILED\n\n");
+    show_mission(mission, plan);
+    printf("\n");
+
+    switch (mission->outcome) {
+        case HIT_ROCK:
+            printf("The rover hit a rock on step %d.\n", mission->step);
+            break;
+        case LEFT_MAP:
+            printf("The rover left the map on step %d.\n", mission->step);
+            break;
+        case FLAT_BATTERY:
+            printf("The battery went flat on step %d.\n", mission->step);
+            break;
+        case PLAN_ENDED:
+            printf("The plan ran out before you got every sample.\n");
+            break;
+        default:
+            break;
+    }
+
     printf("Press Enter to fix the plan > ");
 }
 
