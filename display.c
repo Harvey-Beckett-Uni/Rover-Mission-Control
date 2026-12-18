@@ -9,12 +9,40 @@
 
 char rover_symbol(Direction facing);
 
-void show_menu(void)
+void show_menu(const Save *save)
 {
     printf("\nROVER MISSION CONTROL\n\n");
-    printf("1  Map 1\n");
+
+    for (int i = 0; i < MAP_COUNT; i++) {
+        printf("%d  Map %d   ", i + 1, i + 1);
+
+        if (i + 1 > save->unlocked) {
+            printf("locked\n");
+        } else if (save->best[i] == NO_SCORE) {
+            printf("not finished yet\n");
+        } else {
+            printf("best score %d\n", save->best[i]);
+        }
+    }
+
     printf("Q  Quit\n\n");
     printf("Your choice > ");
+}
+
+void show_locked(int number)
+{
+    printf("\nMap %d is locked. Finish Map %d first.\n", number, number - 1);
+}
+
+void show_load_result(LoadResult result)
+{
+    if (result == SAVE_LOADED) {
+        printf("\nWelcome back! Your progress has been loaded.\n");
+    } else if (result == SAVE_MISSING) {
+        printf("\nNo save file found, so this is a new game.\n");
+    } else {
+        printf("\nThe save file is broken, so this is a new game.\n");
+    }
 }
 
 char rover_symbol(Direction facing)
@@ -50,7 +78,7 @@ void show_map(const Map *map, const Rover *rover)
 
 void show_planning(const Map *map, const Rover *rover)
 {
-    printf("\nPLAN A ROUTE\n\n");
+    printf("\nPLAN A ROUTE   Map %d\n\n", map->number);
     printf("Battery  %d\n", map->battery);
     printf("Samples  %d\n\n", map->sample_count);
     show_map(map, rover);
@@ -109,16 +137,17 @@ void show_mission(const Mission *mission, const char plan[])
 
 void show_running(const Mission *mission, const char plan[])
 {
-    printf("\nROVER MISSION CONTROL\n\n");
+    printf("\nROVER MISSION CONTROL   Map %d\n\n", mission->map.number);
     show_mission(mission, plan);
     printf("\nPress Enter for the next step > ");
 }
 
-void show_success(const Mission *mission, const char plan[])
+void show_success(const Mission *mission, const char plan[], int best)
 {
     printf("\nMISSION SUCCESS\n\n");
     show_mission(mission, plan);
     printf("\nYou got every sample! Score: %d\n", mission->rover.battery);
+    printf("Best score on this map: %d\n", best);
     printf("Press Enter to go to the menu > ");
 }
 

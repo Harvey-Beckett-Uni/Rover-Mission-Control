@@ -2,21 +2,46 @@
 
 #include "maps.h"
 
-// In every map, . is empty ground, # is a rock and S is a sample
-Map get_map_1(void)
+// . is empty ground, # is a rock and S is a sample
+// after each grid: start row, start col, facing, battery, samples
+Map get_map(int number)
 {
-    Map map = {
+    Map maps[MAP_COUNT] = {
         {
-            "...#...S",
-            ".#....#.",
-            "...#....",
-            ".#..S...",
-            "...#...."
+            1,
+            {
+                "...#...S",
+                ".#....#.",
+                "...#....",
+                ".#..S...",
+                "...#...."
+            },
+            4, 0, EAST, 24, 2
         },
-        4, 0, EAST,    // start row, start column and facing
-        24,            // battery
-        2              // samples
+        {
+            2,
+            {
+                "S..#....",
+                ".#...#.S",
+                "...#....",
+                "#.#..#..",
+                "...S...#"
+            },
+            2, 4, EAST, 34, 3
+        },
+        {
+            3,
+            {
+                "..#....S",
+                "S.#.#...",
+                ".#..#.#.",
+                "...#....",
+                ".#...#.S"
+            },
+            4, 2, NORTH, 38, 3
+        }
     };
 
-    return map;
+    // maps count from 1 but arrays count from 0
+    return maps[number - 1];
 }

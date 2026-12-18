@@ -5,6 +5,7 @@
 
 #define ROWS 5
 #define COLS 8
+#define MAP_COUNT 3
 
 typedef enum {
     NORTH,
@@ -14,6 +15,7 @@ typedef enum {
 } Direction;
 
 typedef struct {
+    int number;
     char grid[ROWS][COLS + 1];    // + 1 leaves room for '\0' on each row
     int start_row;
     int start_col;
@@ -22,6 +24,6 @@ typedef struct {
     int sample_count;
 } Map;
 
-Map get_map_1(void);
+Map get_map(int number);
 
 #endif
