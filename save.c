@@ -90,5 +90,11 @@ bool read_numbers(FILE *file, Save *save)
         }
     }
 
+    // the numbers can all be fine and still have junk after them
+    char extra;
+    if (fscanf(file, " %c", &extra) == 1) {
+        return false;
+    }
+
     return true;
 }
