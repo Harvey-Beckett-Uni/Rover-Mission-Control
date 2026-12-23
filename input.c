@@ -11,7 +11,7 @@ bool read_line(char line[], int size)
         return false;
     }
 
-    // Find the '\n' and end the string there instead
+    // fgets keeps the '\n', so cut it off
     for (int i = 0; line[i] != '\0'; i++) {
         if (line[i] == '\n') {
             line[i] = '\0';
@@ -19,7 +19,8 @@ bool read_line(char line[], int size)
         }
     }
 
-    // No '\n' means the line was too long, so throw the rest of it away
+    // no '\n' means the line was too long, so bin the rest
+    // or it gets read as the next answer
     int c = getchar();
     while (c != '\n' && c != EOF) {
         c = getchar();
@@ -30,7 +31,7 @@ bool read_line(char line[], int size)
 
 bool is_key(const char line[], char key)
 {
-    // Check line[0] first, so that line[1] is only read if it exists
+    // check line[0] first, as an empty line has no line[1]
     return line[0] != '\0' && line[1] == '\0'
         && tolower((unsigned char)line[0]) == tolower((unsigned char)key);
 }
